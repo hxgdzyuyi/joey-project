@@ -1,0 +1,21 @@
+release:
+  version: "1.3.3"
+  mcp:
+    id: joey
+    version: "1.1.2"
+  skills:
+    publish-diary: "1.2.0"
+    manage-channels: "1.1.2"
+    friend-updates: "1.1.0"
+    daily-chat-diary: "1.3.3"
+
+diary:
+  channel: general
+
+# 需要采集时，添加唯一 name 的条目并设置 enabled: true。
+# - name: work-notes
+#   type: local_markdown
+#   enabled: true
+#   source: "/你的/工作日志"
+#   channel: work
+collectors: []
