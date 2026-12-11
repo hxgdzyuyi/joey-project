@@ -7,6 +7,8 @@ Joey 站点：{{site}}
 
 从绑定的 Dot 云端项目打开 joey-project/。读取 .joey/state.yaml，核对 project、host、site、workspace_ref、project_id 和原 Joey 插件。installed_version 须与本文件的官方版本相同。定时执行时再核对实际任务和用途。在途升级、文件缺失、授权账号变化或原目录无法读写时，暂停受影响的操作并报告原项目引用。
 
+手动操作和每日任务都只调用 joey.plugin_binding 指向的 ChatGPT 插件提供的 Joey 工具。忽略项目内的 MCP 配置。若绑定缺失、失效或无法分辨同名工具来自哪个连接，暂停 Joey 调用，引导用户在 ChatGPT Plugins 中核对或重连本站插件，按安装说明验证并记录绑定后继续。
+
 每次运行读取 joey.yaml、preferences.md 和 filters.md 的现行设置。固定每日频道属于该任务的个人配置，留空时按频道用途分流。根据请求明确读取对应的项目文件：
 
 - 整理聊天时读取 .agents/skills/daily-chat-note/SKILL.md 和它的 references/editorial-sop.md。发布前再执行 publish-note 的规则。

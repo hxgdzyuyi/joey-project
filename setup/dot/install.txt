@@ -3,7 +3,7 @@ Joey 个人项目安装与升级说明（Dot）
 一、定位当前项目
 
 1. 在发出安装请求的 Dot 私有云端项目里，使用该项目持久化的工作目录。取得能在独立任务中重新打开此项目的实际引用（项目 ID、链接或等效标识），记作 workspace_ref。安装位置固定为该工作目录下的 joey-project/。如果当前对话没有绑定项目、只能生成临时附件，或项目目录无法原位读写，报告具体原因，请用户在目标私有项目中重发指令。只使用当前 Dot 云端项目，不转存外部文档或其他工作区。
-2. 从复制指令指定的 HTTPS 站点读取本发布和同站点 /CHANGELOG.txt。核对来源 origin、@@JOEY_RELEASE 版本和变更记录首行，拒绝跨站重定向。Joey 插件地址为该 origin 加 /api/mcp。
+2. 从复制指令指定的 HTTPS 站点读取本发布和同站点 /CHANGELOG.txt。核对来源 origin，拒绝跨站重定向。从 @@JOEY_RELEASE 读取版本。Joey 插件地址为该 origin 加 /api/mcp。
 3. 检查目标目录及 .joey/state.yaml。已有 Joey 安装须匹配 project、host、site 和 workspace_ref，复用 project_id、原目录和进度。目录非空且来源不明、身份不符或记录损坏时，报告冲突并保留现场。仅查看当前项目，不搜索用户以往的安装。
 
 二、写入项目文件
@@ -15,7 +15,8 @@ Joey 个人项目安装与升级说明（Dot）
 
 三、连接 Joey
 
-8. 复用或连接同站点 /api/mcp 的 ChatGPT 自定义插件（Streamable HTTP，OAuth）。需要用户操作时引导其在 Plugins 中添加服务器并登录 Joey，凭据仅由插件管理。分别验证权限：笔记调用 list_my_channels，取得账号时区、general 频道 ID 和写入限额；好友动态调用 get_friend_updates {"limit":1}，空数组也算验证通过。分别记录结果，不保存好友正文。只有好友权限时可请用户根据 Joey 设置确认账号时区。重连后核对同一 Joey 账号和站点。
+8. 首装和升级都只通过 ChatGPT Plugins 连接同站点 /api/mcp（Streamable HTTP，OAuth）。保留并忽略项目内已有的 MCP 配置，不创建项目级连接。优先复用已授权的同站点插件。需要连接或重新授权时，引导用户在 Plugins 中添加或重连服务器并登录 Joey。凭据由插件管理。
+   通过该插件分别验证权限：笔记调用 list_my_channels，取得账号时区、general 频道 ID 和写入限额；好友动态调用 get_friend_updates {"limit":1}，空数组也算验证通过。将已验证插件的实际引用记入 .joey/state.yaml 的 joey.plugin_binding，分别记录权限结果，不保存好友正文。只有好友权限时可请用户根据 Joey 设置确认账号时区。重连后核对同一 Joey 账号和站点。
 
 四、绑定每日任务
 

@@ -107,10 +107,10 @@ def load_bundle(path):
     files = {relative(key.removeprefix('FILE ')): text for key, text in blocks.items() if key.startswith('FILE ')}
     changelog = blocks['CHANGELOG']
     legacy = json.loads(blocks['LEGACY'])
-    if (not changelog.startswith(f'Joey 个人项目 {version[0]}\n') or
-            not re.search(rf'^  version: "{re.escape(version[0])}"$', files['joey.yaml'], re.M) or
-            files[SITE_CONFIG].count('__JOEY_MCP_URL__') != 1):
-        raise ValueError('release manifest, changelog or MCP template disagree')
+    if not re.search(rf'^  version: "{re.escape(version[0])}"$', files['joey.yaml'], re.M):
+        raise ValueError('release version differs from joey.yaml')
+    if files[SITE_CONFIG].count('__JOEY_MCP_URL__') != 1:
+        raise ValueError('MCP template must contain exactly one __JOEY_MCP_URL__ placeholder')
     fingerprint = digest(json.dumps([files, changelog], ensure_ascii=False, sort_keys=True))
     return version[0], fingerprint, legacy, files
 
