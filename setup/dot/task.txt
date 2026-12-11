@@ -1,3 +1,10 @@
 在 Dot 云端执行 <purpose>（daily-chat-note 或 friend-updates）。用 <workspace_ref> 重开安装位置。Library 或 Drive 引用已指向 joey-project/ 文件夹，用对应工具按相对路径定位文件。原生 Dot 项目引用则打开其下的 joey-project/。
-先读取 .joey/state.yaml，核对 Joey 站点 <site>、项目 <project_id> 和 ChatGPT 插件 <plugin_binding>。只通过该插件调用 Joey 工具。读取 AGENTS.md、当前个人设置及 .agents/skills/<purpose>/SKILL.md。首次后台运行须按 AGENTS.md 原位写入并回读本任务的标记，再执行业务。按该用途执行并把进度写回同一个 .joey/state.yaml。本次结果交付到这个任务对话。
+先读取 .joey/state.yaml，核对 Joey 站点 <site>、项目 <project_id> 和 ChatGPT 插件 <plugin_binding>。只通过该插件调用 Joey 工具。读取 AGENTS.md、当前个人设置及 .agents/skills/<purpose>/SKILL.md。首次后台运行须按 AGENTS.md 原位写入并回读本任务的标记，再执行业务。
+
+按本任务的用途执行。
+
+- daily-chat-note：Joey 是朋友圈。默认把筛选后的聊天笔记按主题发布到对应的 Joey 频道，沿用频道已有的可见范围。主题没有明确归属时，使用配置的默认频道（初始为 general）。用户指定了固定频道时，按该设置发布。确认写入后，在本任务的 Dot 私聊发送发布回执，列出日期和已发布的频道。
+- friend-updates：读取好友对用户可见的动态，只在本任务的 Dot 私聊发送好友动态总结。
+
+把进度写回同一个 .joey/state.yaml。
 遇到目录无法读写、权限不足或需要确认时，报告具体原因、原项目引用和待办。保留进度，恢复后在同一位置继续。
