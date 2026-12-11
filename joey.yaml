@@ -1,15 +1,15 @@
 release:
-  version: "1.3.3"
+  version: "1.8.1"
   mcp:
     id: joey
-    version: "1.1.2"
+    version: "1.2.1"
   skills:
-    publish-diary: "1.2.0"
-    manage-channels: "1.1.2"
-    friend-updates: "1.1.0"
-    daily-chat-diary: "1.3.3"
+    publish-note: "1.5.0"
+    manage-channels: "1.1.4"
+    friend-updates: "1.1.2"
+    daily-chat-note: "1.6.0"
 
-diary:
+notes:
   channel: general
 
 # 需要采集时，添加唯一 name 的条目并设置 enabled: true。

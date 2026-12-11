@@ -1,0 +1,3 @@
+在 Dot 云端执行 <purpose>（daily-chat-note 或 friend-updates）。通过 <workspace_ref> 打开原 Dot 项目，在其 joey-project/ 目录工作。
+先读取 .joey/state.yaml，核对 Joey 站点 <site>、项目 <project_id> 和已连接的 Joey 插件 <plugin_binding>。读取 AGENTS.md、当前个人设置及 .agents/skills/<purpose>/SKILL.md，按该用途执行并把进度写回同一个 .joey/state.yaml。本次结果交付到这个任务对话。
+遇到目录无法读写、权限不足或需要确认时，报告具体原因、原项目引用和待办。保留进度，恢复后在同一位置继续。

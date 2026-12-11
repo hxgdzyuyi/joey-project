@@ -40,7 +40,7 @@ def legacy_channel(db, args):
     db.execute('INSERT OR IGNORE INTO routed_legacy VALUES (?, ?)', (args.timezone, proposed))
     (channel,) = db.execute('SELECT channel FROM routed_legacy WHERE timezone = ?', (args.timezone,)).fetchone()
     if args.legacy_channel and args.legacy_channel != channel:
-        raise ValueError('This time zone already has a different legacy diary channel')
+        raise ValueError('This time zone already has a different legacy note channel')
     return channel
 
 
@@ -132,7 +132,7 @@ def merge(original, summary):
     if not isinstance(original, str) or not isinstance(summary, str):
         raise ValueError('Pass Markdown strings for original and summary')
     if any(marker in summary for marker in (BEGIN, END)):
-        raise ValueError('Summary contains a reserved diary marker')
+        raise ValueError('Summary contains a reserved note marker')
     span = block_span(original)
     if not summary.strip():
         return original
@@ -350,7 +350,7 @@ def run(db, args, timezone, today):
         usage = json.load(sys.stdin)
         if (attempt['path'] != args.path or type(usage['actual']) is not int or type(usage['limit']) is not int
                 or not usage['actual'] > usage['limit'] > 0):
-            raise ValueError('Pass actual and limit from diary_too_long for this path')
+            raise ValueError('Pass actual and limit from note_too_long for this path')
         attempt['too_long'] = {'actual': usage['actual'], 'limit': usage['limit']}
         result = None
     else:
@@ -376,7 +376,7 @@ def parse_args():
             command.add_argument('--route', choices=('auto', 'fixed'), default=None if name == 'due' else 'auto')
             command.add_argument('--legacy-channel', help='previously scheduled slug for automatic progress lookup')
         if name == 'due':
-            command.add_argument('--only-day', action='store_true', help='check only the specified diary date')
+            command.add_argument('--only-day', action='store_true', help='check only the specified note date')
         if name == 'plan':
             command.add_argument('--review-again', action='store_true')
         command.add_argument('timezone')

@@ -14,7 +14,7 @@ from tempfile import NamedTemporaryFile
 
 ROOT = Path(__file__).resolve().parents[1]
 PENDING = ROOT / '.joey' / 'pending'
-DIARY_PATH = re.compile(r'(\d{4})/(\d{2})/(\d{2})/([a-z0-9][a-z0-9_-]{0,63})/content\.md')
+NOTE_PATH = re.compile(r'(\d{4})/(\d{2})/(\d{2})/([a-z0-9][a-z0-9_-]{0,63})/content\.md')
 MARKER = re.compile(r'^<!-- joey-collector:([0-9a-f]{64}) -->$', re.MULTILINE)
 
 
@@ -26,16 +26,16 @@ def fingerprint(value):
     return hashlib.sha256(dump(value).encode('utf-8')).hexdigest()
 
 
-def diary_target(path):
-    match = DIARY_PATH.fullmatch(path)
+def note_target(path):
+    match = NOTE_PATH.fullmatch(path)
     if not match:
-        raise ValueError('Use the fixed diary path returned by Joey')
+        raise ValueError('Use the fixed note path returned by Joey')
     day = date.fromisoformat('-'.join(match.groups()[:3])).isoformat()
     return day, match[4]
 
 
 def scan(source, path, original):
-    day, _ = diary_target(path)
+    day, _ = note_target(path)
     source = (ROOT / Path(source).expanduser()).resolve(strict=True)
     recorded = set(MARKER.findall(original))
     items = []
@@ -96,7 +96,7 @@ def pending_command(args):
         return [f'{day.replace("-", "/")}/{slug}/content.md'
                 for file in sorted(PENDING.glob('*.json'))
                 for day, slug in [file.stem.split('.', 1)]]
-    day, slug = diary_target(args.path)
+    day, slug = note_target(args.path)
     file = PENDING / f'{day}.{slug}.json'
     if args.command == 'pending':
         try:
@@ -111,7 +111,7 @@ def pending_command(args):
         fcntl.flock(lock, fcntl.LOCK_EX)
         if args.command == 'stage':
             if file.exists():
-                raise ValueError('A request is already pending for this diary path')
+                raise ValueError('A request is already pending for this note path')
             batch = json.load(sys.stdin)
             return save_pending(file, args.path, args.channel_id, batch, batch['items'])
         pending = json.loads(file.read_text(encoding='utf-8'))

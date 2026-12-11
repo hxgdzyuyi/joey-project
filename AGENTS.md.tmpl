@@ -1,8 +1,12 @@
 # Joey 个人项目
 
-- 整理聊天日记、补跑或配置每日聊天日记任务时，读取 `.agents/skills/daily-chat-diary/SKILL.md`。一次只采集一个自然日，定时选昨天，补跑或复核选指定日。按技能中的日期边界停止翻页。默认只读取 ChatGPT 聊天，用户明确要求时才读取 Codex 聊天。
-- 每次向 Joey 发送日记正文前，读取当前 `filters.md`，按 `.agents/skills/publish-diary/SKILL.md` 的发布前检查核对完整正文。失败重试也要复查。无法应用规则时暂停发布。
-- 记录、补写日记，或配置、运行采集后发布时，读取 `.agents/skills/publish-diary/SKILL.md`。
-- 创建、改名、删除本人日记频道，或查看和调整频道阅读权限时，读取 `.agents/skills/manage-channels/SKILL.md`。
+手动记笔记、补写和查看好友动态默认只调用已授权的 Joey MCP。仅连接 MCP 时，按服务在连接时提供的操作说明处理，无需读取本地文件、执行代码或配置日程。
+
+使用已安装的个人项目时，通过宿主读取以下规则和偏好。已配置的过滤或预览规则无法读取时暂停发布，仍可直接查看好友动态。
+
+- 整理聊天笔记、补跑或配置每日聊天笔记任务时，读取 `.agents/skills/daily-chat-note/SKILL.md`。一次只采集一个自然日，定时选昨天，补跑或复核选指定日。按技能中的日期边界停止翻页。默认只读取 ChatGPT 聊天，用户明确要求时才读取 Codex 聊天。
+- 每次向 Joey 发送笔记正文前，读取当前 `filters.md`，按 `.agents/skills/publish-note/SKILL.md` 的发布前检查核对完整正文。失败重试也要复查。无法应用规则时暂停发布。
+- 记录、补写笔记，或配置、运行采集后发布时，读取 `.agents/skills/publish-note/SKILL.md`。
+- 创建、改名、删除本人笔记频道，或查看和调整频道阅读权限时，读取 `.agents/skills/manage-channels/SKILL.md`。
 - 查看好友动态、执行或配置每日好友动态总结时，读取 `.agents/skills/friend-updates/SKILL.md`。
-- 按用户要求维护 `joey.yaml`、`preferences.md` 和 `filters.md`。已发布日记以 Joey MCP 返回的原文为准。
+- 按用户要求维护 `joey.yaml`、`preferences.md` 和 `filters.md`。已发布笔记以 Joey MCP 返回的原文为准。

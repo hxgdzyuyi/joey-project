@@ -1,0 +1,42 @@
+format: joey-project/2
+project: joey
+host: dot
+project_id: null
+site: null
+workspace_ref: null
+installed_version: null
+pending_release:
+  version: null
+  phase: null
+project_access:
+  fresh_chat_read_write: pending
+joey:
+  plugin_binding: null
+  general_channel_id: null
+  timezone: null
+  timezone_source: null
+tasks:
+  daily-chat-note:
+    scope: note_maintenance
+    authorization: pending
+    schedule_status: pending
+    binding: null
+    schedule: null
+    background: pending
+  friend-updates:
+    scope: friend_updates
+    authorization: pending
+    schedule_status: pending
+    binding: null
+    schedule: null
+    background: pending
+runs: {}
+
+# 这里的空值及待核对状态按实际结果填写，不虚构 ID、连接或执行结果。
+# workspace_ref 为可从独立任务重开当前 Dot 云端项目的实际引用。
+# pending_release 保存目标版本、当前阶段和必要的原官方文件恢复信息。保留原位置、个人设置、原任务和运行记录。
+# tasks 的 binding 保存可回读的实际标识或等效绑定，schedule 保存实际时间、时区与启停状态。
+# 笔记 runs 使用 daily-chat-note / YYYY-MM-DD / channel_slug 定位。在该日期下单独记本次精选或完整复核、实际取材来源和待核对范围，覆盖有缺口时保留待重试进度。
+# 每个频道保存固定 path、channel_id、状态及恢复所需的本批 batch_id、版本、筛选后新增摘要、去重进度、超限信息或预览状态。已确认后只留必要的进度和版本指针。
+# 好友 runs 使用 friend-updates / YYYY-MM-DD，记录状态，不放正文或摘要历史。
+# 并发、超时或结果不明时先回读原位置，只对目标记录做局部更新。

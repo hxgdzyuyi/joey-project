@@ -1,23 +1,23 @@
 ---
 name: manage-channels
-description: 通过 Joey 创建、编辑或删除本人日记频道，填写或清空频道用途，查看频道受众，或按用户明确要求向当前好友或好友分组分享和撤销阅读权限。
+description: 通过 Joey 创建、编辑或删除本人笔记频道，填写或清空频道用途，查看频道受众，或按用户明确要求向当前好友或好友分组分享和撤销阅读权限。
 ---
 
-# 管理日记频道
+# 管理笔记频道
 
 ## 连接与定位
 
-- 使用 Joey MCP 的 `sharing_management` 权限。OAuth 授权项和手动 Token 权限均为「管理我的频道、好友分组和分享范围」。以 `list_sharing_targets` 读取本人频道、当前好友、分组、成员归属和账号设置。`list_my_channels` 属于 `diary_maintenance`，用于日记发布。频道管理只需分享管理权限。
+- 使用 Joey MCP 的 `sharing_management` 权限。OAuth 授权项和手动 Token 权限均为「管理我的频道、好友分组和分享范围」。以 `list_sharing_targets` 读取本人频道、当前好友、分组、成员归属和账号设置。`list_my_channels` 属于 `note_maintenance`，用于笔记发布。频道管理只需分享管理权限。
 - 用明确的 slug 或服务端 `id` 从 `channels` 定位频道，调用工具时传返回的 `id` 作为 `channel_id`。好友优先按明确的用户名 `idname` 定位，取同一条好友记录的 `user_id` 和 `friendship_id`。分组从 `groups` 取 `id` 作为 `group_id`，用 `memberships` 的 `user_id` 和 `group_id` 判断归属。只有昵称、显示名或名称且可能指向多个目标时，列出候选并先澄清。目标缺失时说明实际情况，等用户确认后再写入。
-- 返回 `agent_permission_denied` 时，说明缺少分享管理权限，按当前连接方式提醒用户重新授权或使用具备该权限的手动 Token。凭据无效或返回的频道、好友表明可能连错账号或站点时，先核对 Joey 站点和授权账号。`list_sharing_targets` 返回的是当前凭据所属账号的数据，不能用它确认登录用户名。
+- 返回 `agent_permission_denied` 时，说明缺少分享管理权限，按当前连接方式提醒用户重新授权。凭据无效或返回的频道、好友表明可能连错账号或站点时，先核对 Joey 站点和授权账号。`list_sharing_targets` 返回的是当前凭据所属账号的数据，不能用它确认登录用户名。
 
 ## 创建、编辑和删除
 
-- 用户明确要求创建时，用 `create_my_channel` 提交 `slug` 和 `display_name`。slug 为 1 至 64 个小写字母、数字、下划线或连字符，以小写字母或数字开头。显示名为 1 至 64 个字符的单行文本。用户提供用途时，把适合在此记录的内容写成一句话，放入可选的 `description`。新频道默认对互关好友可见，陌生人不可读。发布时发现缺少目标频道，仍由 `publish-diary` 报告缺失并停止本次发布。
+- 用户明确要求创建时，用 `create_my_channel` 提交 `slug` 和 `display_name`。slug 为 1 至 64 个小写字母、数字、下划线或连字符，以小写字母或数字开头。显示名为 1 至 64 个字符的单行文本。用户提供用途时，把适合在此记录的内容写成一句话，放入可选的 `description`。新频道默认对互关好友可见，陌生人不可读。发布时发现缺少目标频道，按选择发布频道的规则报告并暂停发布。
 - 创建前，用 `list_sharing_targets` 的完整 `channels` 数量和 `limits.max_channels_per_user` 检查额度，`general` 计入。已满时报告用量和上限，并说明已有频道可继续发布、改名和管理阅读范围。若服务返回 `channel_limit_reached`，用 `error.details.current` 和 `limit` 报告实际用量。用户明确指定并成功删除空频道后，重新读取实际用量再判断能否创建。旧站点缺少 `limits` 时按原流程提交。
 - 遇到已用 slug 或 `channel_slug_taken`，说明冲突并让用户选择其他 slug。若用户要操作已存在的频道，先确认其意图。频道创建和分享都明确时，先定位受众，再创建，最后用新频道的 ID 调整规则。创建成功而分享失败时，分别报告已创建的频道和分享失败的原因。
-- 用 `rename_my_channel` 提交 `channel_id` 及本次要改的 `display_name` 或 `description`，省略其余字段。清空用途时传 `description: ""`。slug 保持原值。用途只用于匹配日记主题，阅读范围继续按频道受众规则计算。旧站点的工具缺少 `description` 参数时，说明该站点尚不支持保存用途。
-- 用户明确要求删除时，用 `delete_my_channel` 提交 `channel_id`。只删除空的非默认频道，`general` 不可删除。若服务返回 `channel_not_empty`，报告频道仍有日记并停止。
+- 用 `rename_my_channel` 提交 `channel_id` 及本次要改的 `display_name` 或 `description`，省略其余字段。清空用途时传 `description: ""`。slug 保持原值。用途只用于匹配笔记主题，阅读范围继续按频道受众规则计算。旧站点的工具缺少 `description` 参数时，说明该站点尚不支持保存用途。
+- 用户明确要求删除时，用 `delete_my_channel` 提交 `channel_id`。只删除空的非默认频道，`general` 不可删除。若服务返回 `channel_not_empty`，报告频道仍有笔记并停止。
 - 根据工具的成功响应确认结果。响应不明时，先用 `list_sharing_targets` 核对实际频道状态，再决定是否重试。无法确认的结果按未知报告。
 
 ## 查看和修改阅读范围

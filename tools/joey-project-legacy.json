@@ -9,7 +9,8 @@
   "hashes": {
     "AGENTS.md": [
       "0da1095a2ab78a343e0e88d83b49508eb42f033a4d1888b7fdbae828d3607ec7",
-      "35125428e90535eb983632eefbc8c12907313d007bb9fe20a60dc8b53cb6ec30"
+      "35125428e90535eb983632eefbc8c12907313d007bb9fe20a60dc8b53cb6ec30",
+      "200ca6f35d2d62a9e3013f5042055fca68336252512beb169d6869cd0e22b1b9"
     ],
     "README.md": [
       "f5933f1f1d80a4e6888956055fe1df9904785740cc19f4dd0cee760a49363dbb",
@@ -19,23 +20,44 @@
       "a300b0200cc0fb4acc5baf9272607143997ea025a2a791d0119926ca8ee17453",
       "13b8c2056d8afb6aa6aa3c45036ea6209029446be29c059d8f0f6499f76bb1d2",
       "0334ae35d9e25b4b3da19928d708f4d86fb2c99e63d67757a8f5d5d8c26a6168",
-      "d48f61330fbc2b421c86fb12b450fc858792f85624aaac2521c9047a7a1a7e91"
+      "d48f61330fbc2b421c86fb12b450fc858792f85624aaac2521c9047a7a1a7e91",
+      "94d5cdbc2a235d98d954589e47c26b4e21cd02b1923d9a3262f2ac8b2df59ba9"
     ],
     ".agents/skills/daily-chat-diary/SKILL.md": [
       "cef8dbd63c067009109cf58692c0327e3ed86d59cb24b792d0ce5804db93119d",
-      "85adf61aadab6786d43d72d767b934920f9d0b7f163ff0adfda2c65d2af03138"
+      "85adf61aadab6786d43d72d767b934920f9d0b7f163ff0adfda2c65d2af03138",
+      "776af68f04e6e0c662b1b13c969c9c0bcc5c93c6fb1711825c60e200eb4e7dcc"
     ],
     ".agents/skills/publish-diary/SKILL.md": [
-      "6ec8f24fd89640f9577fc27943f440d4491cc90afbf7e0c18da0d00f4b84a3a0"
+      "6ec8f24fd89640f9577fc27943f440d4491cc90afbf7e0c18da0d00f4b84a3a0",
+      "b6bf334bd20793fda80f9e2289e356e86731f4bc62251c761f91f4a1fff1156a"
     ],
     "collectors/chat_diary.py": [
-      "43b9848237be83d27b11a0704c794e52506383c4703c88c7ec59d873de7390ea"
+      "43b9848237be83d27b11a0704c794e52506383c4703c88c7ec59d873de7390ea",
+      "619adcb3d2f19a354e054b4780e02343fab8d6bb0bfefd9194db375a648e34ae"
     ],
     "collectors/local_markdown.py": [
-      "462bee265677ed76b41102b0583cb3fcd91b04a52e5505ff27104d79f3ac749d"
+      "462bee265677ed76b41102b0583cb3fcd91b04a52e5505ff27104d79f3ac749d",
+      "1fec5160e79298baeaedb0292462606e9e7fbcb700cb8eab549cd18b4bca3b68"
     ],
     "setup/daily_task.py": [
-      "4de845b5f1799bbed2ed0c9f93710616f8239b6c7baff58e52aa7d6c1c365946"
+      "4de845b5f1799bbed2ed0c9f93710616f8239b6c7baff58e52aa7d6c1c365946",
+      "86312b8d1951c0ea7a239956d0740a28abe543c0d5e9ee7a5f4ab01faf5ac5cb"
+    ],
+    "joey.yaml": [
+      "61da06618b9ab41a4c19b76e8bc6b18da486daf0e0657b5b2688396a019567a1"
+    ],
+    ".agents/skills/publish-diary/references/before-write.md": [
+      "98f1901c49ba6d6c40bd6b39706c777f65fd0fa5346052eeb49e375130f00426"
+    ],
+    ".agents/skills/daily-chat-diary/references/editorial-sop.md": [
+      "c28215b9c113c6762de4b71394ed28a5a9ab2276e3ef46f2b28e70353707cd93"
+    ],
+    ".agents/skills/manage-channels/SKILL.md": [
+      "af5edf54f00cfdf4fc8e117d45bda111992036c10d2e6992304aa3b6d1daeea6"
+    ],
+    "setup/daily-tasks.md": [
+      "a9de364357c579c5381a970118f7c0d284732225b93e7149569eb390f4b072ab"
     ]
   }
 }

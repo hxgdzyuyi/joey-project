@@ -11,18 +11,18 @@ from pathlib import Path
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 
-def diary_prompt(timezone, first_day, channel=None, legacy_channel=None):
+def note_prompt(timezone, first_day, channel=None, legacy_channel=None):
     routing = (f'固定写入 Joey 的 {channel} 频道。' if channel else
                '先读取本人频道及其简介，按事项去重和分流，再逐频道发布。无明确归属时使用 joey.yaml 的默认频道。')
     legacy = f'承接旧任务在 {legacy_channel} 频道的日期和来源进度。' if legacy_channel else ''
-    return (f'执行本项目的 daily-chat-diary。使用 {timezone}，首次可处理日期为 {first_day}。'
-            '每次只采集昨天一个自然日，按精选模式整理每日聊天日记。指定日期补跑也只采集该日。'
+    return (f'执行本项目的 daily-chat-note。使用 {timezone}，首次可处理日期为 {first_day}。'
+            '每次只采集昨天一个自然日，按精选模式整理每日聊天笔记。指定日期补跑也只采集该日。'
             '按本项目的来源指引读取聊天，默认只读取 ChatGPT。按技能中的单日分页规则定位聊天。'
             + routing + legacy + '按当前 preferences.md 选择采集范围和内容，按当前 filters.md 检查每篇全文。'
             '补跑沿用已保存的频道和路径，逐频道确认，报告已精选及待处理的日期和来源。')
 
 
-def diary_schedule(snapshot):
+def note_schedule(snapshot):
     channel = snapshot.get('channel')
     default_channel = snapshot.get('default_channel', 'general')
     account = snapshot['account']
@@ -30,17 +30,17 @@ def diary_schedule(snapshot):
     if not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,63}', channel if channel is not None else default_channel):
         raise ValueError('A valid channel slug is required')
     if channel and not any(item['slug'] == channel for item in channels):
-        raise ValueError('The authorized Joey account has no such diary channel')
+        raise ValueError('The authorized Joey account has no such note channel')
 
     zone = ZoneInfo(account['timezone'])
     first_day = datetime.now(zone).date() - timedelta(days=1)
     return {
-        'name': 'Joey 每日聊天日记', 'rrule': 'FREQ=DAILY;BYHOUR=8;BYMINUTE=0',
-        'prompt': diary_prompt(zone.key, first_day.isoformat(), channel),
+        'name': 'Joey 每日聊天笔记', 'rrule': 'FREQ=DAILY;BYHOUR=8;BYMINUTE=0',
+        'prompt': note_prompt(zone.key, first_day.isoformat(), channel),
     }
 
 
-def plan(project_id, snapshot, task='daily-chat-diary'):
+def plan(project_id, snapshot, task='daily-chat-note'):
     if not project_id.strip():
         raise ValueError('A local project ID is required')
     if task == 'friend-updates':
@@ -54,8 +54,8 @@ def plan(project_id, snapshot, task='daily-chat-diary'):
                        '只在本次 Codex 任务结果中显示摘要。'),
         }
     else:
-        tasks = snapshot['diary_tasks']
-        schedule = diary_schedule(snapshot)
+        tasks = snapshot['note_tasks'] if 'note_tasks' in snapshot else snapshot['diary_tasks']
+        schedule = note_schedule(snapshot)
     if not isinstance(tasks, list):
         raise ValueError(f'A complete desktop task lookup is required for {task}')
     matches = [entry for entry in tasks if entry['projectId'] == project_id]
@@ -80,7 +80,7 @@ def plan(project_id, snapshot, task='daily-chat-diary'):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('project_id')
-    parser.add_argument('--task', choices=('daily-chat-diary', 'friend-updates'), default='daily-chat-diary')
+    parser.add_argument('--task', choices=('daily-chat-note', 'daily-chat-diary', 'friend-updates'), default='daily-chat-note')
     args = parser.parse_args()
     try:
         root = Path(__file__).resolve().parents[1]

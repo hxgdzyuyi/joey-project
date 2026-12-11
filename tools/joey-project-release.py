@@ -19,6 +19,13 @@ from urllib.parse import urlsplit
 STATE = '.joey/release'
 SITE_CONFIG = '.codex/config.toml'
 PERSONAL = {'.gitignore', 'preferences.md', 'filters.md'}
+RENAMED = {
+    '.agents/skills/publish-note/SKILL.md': '.agents/skills/publish-diary/SKILL.md',
+    '.agents/skills/publish-note/references/before-write.md': '.agents/skills/publish-diary/references/before-write.md',
+    '.agents/skills/daily-chat-note/SKILL.md': '.agents/skills/daily-chat-diary/SKILL.md',
+    '.agents/skills/daily-chat-note/references/editorial-sop.md': '.agents/skills/daily-chat-diary/references/editorial-sop.md',
+    'collectors/chat_note.py': 'collectors/chat_diary.py',
+}
 VERSION = r'\d+\.\d+\.\d+'
 BLOCK = re.compile(r'^@@JOEY_([^\n]+)\n([\s\S]*?)\n@@JOEY_END$', re.M)
 
@@ -204,16 +211,35 @@ def setup_plan(root, bundle, url, decisions):
             status = 'keep'
         else:
             status = 'review'
+        source = None
+        if name in RENAMED and name not in previous:
+            legacy_name = RENAMED[name]
+            entry = previous.get(legacy_name)
+            source_path = relative(entry['path'] if entry else legacy_name)
+            if source_path != path:
+                source_hash = digest(read(checked(root / source_path)))
+                if source_hash is not None:
+                    source_official = entry['official'] if entry else legacy['previous'].get(legacy_name)
+                    source_known = (source_hash == digest(source_official)
+                                    or source_hash in legacy['hashes'].get(legacy_name, []))
+                    source = {'path': source_path, 'sha256': source_hash, 'known_official': source_known}
+                    if not source_known:
+                        status = 'review'
         plan[name] = {
             'path': path, 'status': status, 'sha256': expected, 'known_official': known,
             'previous_path': old_entry['path'] if old_entry else None,
         }
+        if source:
+            plan[name]['renamed_from'] = source
+
 
         result = target if status in {'create', 'replace'} else current
         if name in edits:
             edit = edits[name]
             if 'sha256' not in edit or edit['sha256'] != expected:
                 raise ValueError(f'file changed since review: {path}')
+            if source and not source['known_official'] and edit.get('source_sha256') != source['sha256']:
+                raise ValueError(f"old file changed since review: {source['path']}")
             result = edit['content']
             if result is None:
                 if current is None:
