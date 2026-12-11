@@ -33,9 +33,10 @@ tasks:
 runs: {}
 
 # 这里的空值及待核对状态按实际结果填写，不虚构 ID、连接或执行结果。
-# workspace_ref 为可从独立任务重开当前 Dot 云端项目的实际引用。
+# workspace_ref 保存 Library 或 Drive 中 joey-project/ 文件夹本身的稳定链接或带存储来源的 ID。原生 Dot 项目使用包含 joey-project/ 的项目引用，升级沿用原值。
 # pending_release 保存目标版本、当前阶段和必要的原官方文件恢复信息。保留原位置、个人设置、原任务和运行记录。
 # tasks 的 binding 保存可回读的实际标识或等效绑定，schedule 保存实际时间、时区与启停状态。
+# fresh_chat_read_write 记录独立对话实测。各任务的 background 分别在该任务实际读写并回读同一状态文件后确认。
 # 笔记 runs 使用 daily-chat-note / YYYY-MM-DD / channel_slug 定位。在该日期下单独记本次精选或完整复核、实际取材来源和待核对范围，覆盖有缺口时保留待重试进度。
 # 每个频道保存固定 path、channel_id、状态及恢复所需的本批 batch_id、版本、筛选后新增摘要、去重进度、超限信息或预览状态。已确认后只留必要的进度和版本指针。
 # 好友 runs 使用 friend-updates / YYYY-MM-DD，记录状态，不放正文或摘要历史。
