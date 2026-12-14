@@ -13,13 +13,14 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 def note_prompt(timezone, first_day, channel=None, legacy_channel=None):
     routing = (f'固定写入 Joey 的 {channel} 频道。' if channel else
-               '先读取本人频道及其简介，按事项去重和分流，再逐频道发布。无明确归属时使用 joey.yaml 的默认频道。')
+               '先读取本人频道及其简介，按事项去重和分流，再逐频道发布。无明确归属时使用 joey.yaml 的默认发布频道。')
     legacy = f'承接旧任务在 {legacy_channel} 频道的日期和来源进度。' if legacy_channel else ''
     return (f'执行本项目的 daily-chat-note。使用 {timezone}，首次可处理日期为 {first_day}。'
             '每次只采集昨天一个自然日，按精选模式整理每日聊天笔记。指定日期补跑也只采集该日。'
             '按本项目的来源指引读取聊天，默认只读取 ChatGPT。按技能中的单日分页规则定位聊天。'
             + routing + legacy + '按当前 preferences.md 选择采集范围和内容，按当前 filters.md 检查每篇全文。'
-            '补跑沿用已保存的频道和路径，逐频道确认，报告已精选及待处理的日期和来源。')
+            '通过发布前检查后，按各频道当前权限发布正文，在 Codex 任务结果中报告写入情况。'
+            '补跑沿用已保存的频道和路径，逐频道核实写入结果，报告已精选及待处理的日期和来源。')
 
 
 def note_schedule(snapshot):

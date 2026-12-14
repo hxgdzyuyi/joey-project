@@ -13,17 +13,19 @@ description: 通过 Joey 创建、编辑或删除本人笔记频道，填写或�
 
 ## 创建、编辑和删除
 
-- 用户明确要求创建时，用 `create_my_channel` 提交 `slug` 和 `display_name`。slug 为 1 至 64 个小写字母、数字、下划线或连字符，以小写字母或数字开头。显示名为 1 至 64 个字符的单行文本。用户提供用途时，把适合在此记录的内容写成一句话，放入可选的 `description`。新频道使用新账号 `general` 的初始权限，默认仅向互关好友分享笔记。发布时发现缺少目标频道，按选择发布频道的规则报告并暂停发布。
+- 用户明确要求创建时，用 `create_my_channel` 提交 `slug` 和 `display_name`。slug 为 1 至 64 个小写字母、数字、下划线或连字符，以小写字母或数字开头。显示名为 1 至 64 个字符的单行文本。用户提供用途时，把适合在此记录的内容写成一句话，放入可选的 `description`。每个新频道默认向所有互关好友分享笔记，不复制 `general` 或其他频道的权限。发布时发现缺少目标频道，按选择发布频道的规则报告并暂停发布。
 - 创建前，用 `list_sharing_targets` 的完整 `channels` 数量和 `limits.max_channels_per_user` 检查额度，`general` 计入。已满时报告用量和上限，并说明已有频道可继续发布、改名和管理阅读范围。若服务返回 `channel_limit_reached`，用 `error.details.current` 和 `limit` 报告实际用量。用户明确指定并成功删除空频道后，重新读取实际用量再判断能否创建。旧站点缺少 `limits` 时按原流程提交。
-- 遇到已用 slug 或 `channel_slug_taken`，说明冲突并让用户选择其他 slug。若用户要操作已存在的频道，先确认其意图。频道创建和分享都明确时，先定位受众，再创建，最后用新频道的 ID 调整规则。创建成功而分享失败时，分别报告已创建的频道和分享失败的原因。
+- 遇到已用 slug 或 `channel_slug_taken`，说明冲突并让用户选择其他 slug。若用户要操作已存在的频道，先确认其意图。用户同时指定新频道和分享范围时，按下文的指定范围流程完成预览和创建。目标失效时重新核对，不能改用默认范围重试。
 - 用 `rename_my_channel` 提交 `channel_id` 及本次要改的 `display_name` 或 `description`，省略其余字段。清空用途时传 `description: ""`。slug 保持原值。用途只用于匹配笔记主题，阅读范围继续按频道受众规则计算。旧站点的工具缺少 `description` 参数时，说明该站点尚不支持保存用途。
 - 用户明确要求删除时，用 `delete_my_channel` 提交 `channel_id`。只删除空的非默认频道，`general` 不可删除。若服务返回 `channel_not_empty`，报告频道仍有笔记并停止。
 - 根据工具的成功响应确认结果。响应不明时，先用 `list_sharing_targets` 核对实际频道状态，再决定是否重试。无法确认的结果按未知报告。
 
 ## 查看和修改阅读范围
 
-- 先用 `get_channel_permissions` 按 `channel_id` 读取当前规则。解释实际受众时结合好友和分组归属。好友个人规则优先，其次是分组。所处分组中任一显式 `allow` 即可阅读，只有分组 `deny` 时阻止阅读，没有适用分组规则时使用 `friends_default`。`allow` 显式允许，`deny` 显式拒绝，`inherit` 删除该层规则，让下一级规则决定。分享对象须与作者互关。
-- 仅在收到具体分享指令时调用 `update_channel_permissions`。传 `channel_id` 和明确需要变化的项。个人项使用 `friend_overrides: [{user_id, friendship_id, access}]`，分组项使用 `group_overrides: [{group_id, access}]`。省略其他个人项、分组项和开关。扩大受众时告知用户，变更也适用于频道中仍保留的历史条目。如果用户只同意分享当天或指定条目，先说明频道权限的范围并确认。
-- 「分享给某好友」用个人 `allow`，「分享给某分组」用分组 `allow`。分组授权后若个别成员仍有个人 `deny`，说明这些例外，个人规则另按用户指令修改。「恢复继承」用 `inherit`。「撤销某好友的阅读」要求其实际失去权限。先判断移除个人规则后的分组和默认权限。如果仍可读，用个人 `deny`，否则移除原个人授权即可。撤销分组阅读时，如果仅移除分组授权会让成员继续从好友默认规则获准，使用分组 `deny`。若成员仍凭其他分组或个人授权可读，说明来源。只有用户明确要求限制这些成员时才调整其个人规则。
+- 指定初始读者时，先检查工具列表包含 `preview_sharing` 且 `create_my_channel` 支持 `initial_audience`。不支持时说明需升级并停止创建。用 `list_sharing_targets` 核对目标，传 `initial_audience: {group_ids: [...], friends: [{user_id, friendship_id}]}` 预览。至少选择一个分组或当前好友，空分组可以选。将同一范围和预览返回的 `version`（写入字段为 `expected_sharing_version`）随创建请求一次提交。禁止先按默认范围创建再收窄。
+- 先用 `get_channel_permissions` 按 `channel_id` 读取当前规则。解释实际受众时结合好友和分组归属。个人例外优先，其次是分组。所处分组中任一显式 `allow` 即可阅读，只有分组 `deny` 时阻止阅读，没有适用分组规则时使用 `friends_default`。`allow` 显式允许，`deny` 显式拒绝，`inherit` 删除该层规则，让下一级规则决定。分享对象须与作者互关。
+- 用 `preview_sharing` 传频道和拟修改项，核对新增、失去权限的好友与生效原因。增删组员使用 `group_id`、`user_id`、`friendship_id` 和 `member`，删除组传 `group_id`、`delete_group: true`。保存时附带 `expected_sharing_version`。若返回 `sharing_changed`，重新核对变化，避免覆盖并发修改。
+- 仅在收到具体分享指令时调用 `update_channel_permissions`。传 `channel_id` 和明确需要变化的项。个人项使用 `friend_overrides: [{user_id, friendship_id, access}]`，分组项使用 `group_overrides: [{group_id, access}]`。省略其他个人项、分组项和开关。变更适用于该频道内所有未过期的笔记。扩大分享范围时，告知用户新读者也能看到这些历史笔记。如果用户只同意分享当天或指定条目，先说明频道权限的范围并确认。
+- 「分享给某好友」用个人 `allow`，「分享给某分组」用分组 `allow`。分组授权后若个别成员仍有个人 `deny`，说明这些例外，个人规则另按用户指令修改。「恢复继承」用 `inherit`。「撤销某好友的阅读」要求其实际失去权限。先判断移除个人规则后的分组和默认权限。如果仍可读，用个人 `deny`，否则移除原个人授权即可。撤销分组阅读时，如果仅移除分组授权会让成员继续从好友默认权限获准，使用分组 `deny`。若成员仍凭其他分组或个人授权可读，说明来源。只有用户明确要求限制这些成员时才调整其个人规则。
 - 「只给指定好友看」且排他范围明确时，为指定好友设置个人 `allow`，将 `friends_default` 关闭，并用 `inherit` 移除名单外的个人 `allow` 和现有的分组 `allow`。仅关闭默认无法撤销这些授权。保留与排他范围相容的规则。普通的「分享给某人」只调整该人的规则。
 - 用更新响应或重新读取的规则核对实际受众。遇到好友关系或权限错误时，报告实际原因。需要重试时重新定位当前对象、读取规则并核对原指令仍适用。
