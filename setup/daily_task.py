@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 def note_prompt(timezone, first_day, channel=None, legacy_channel=None):
     routing = (f'固定写入 Joey 的 {channel} 频道。' if channel else
-               '先读取本人频道及其简介，按事项去重和分流，再逐频道发布。无明确归属时使用 joey.yaml 的默认发布频道。')
+               '先选材去重，再按本人频道用途分流。未匹配专题频道或匹配并列的入选事项发到 joey.yaml 的默认发布频道 notes.channel（初始为 general）。')
     legacy = f'承接旧任务在 {legacy_channel} 频道的日期和来源进度。' if legacy_channel else ''
     return (f'执行本项目的 daily-chat-note。使用 {timezone}，首次可处理日期为 {first_day}。'
             '每次只采集昨天一个自然日，按精选模式整理每日聊天笔记。指定日期补跑也只采集该日。'
